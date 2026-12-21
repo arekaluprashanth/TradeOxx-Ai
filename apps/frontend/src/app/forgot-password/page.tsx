@@ -176,7 +176,7 @@ export default function ForgotPasswordPage() {
                   placeholder="••••••"
                   autoComplete="one-time-code"
                   required
-                  maxLength="6"
+                  maxLength={6}
                   className="w-full pl-10 pr-4 py-3 bg-[#0A1024]/80 border border-white/10 rounded-xl text-white placeholder-brand-textMuted/60 text-sm focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-all"
                 />
               </div>
