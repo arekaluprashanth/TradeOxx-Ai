@@ -93,6 +93,10 @@
 
   <script src="../js/api.js"></script>
   <script>
+    // Clear stale session tokens when visiting login
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errBox = document.getElementById('errorBox');
