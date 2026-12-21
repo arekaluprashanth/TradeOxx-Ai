@@ -1,0 +1,46 @@
+:root {
+  --bg-primary: #02050E;
+  --bg-secondary: #0A1024;
+  --surface: #111827;
+  --surface-elevated: #1F2937;
+  --cyan: #06B6D4;
+  --blue: #3B82F6;
+  --purple: #8B5CF6;
+  --text-main: #FFFFFF;
+  --text-muted: #9CA3AF;
+  --border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+input {
+  outline: none;
+}
