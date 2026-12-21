@@ -16,10 +16,12 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true,
-    transform: true,
-  }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    }),
+  );
 
   // Swagger API Documentation
   const config = new DocumentBuilder()
@@ -34,6 +36,8 @@ async function bootstrap() {
   const port = process.env.PORT || 3001;
   await app.listen(port, '0.0.0.0');
   Logger.log(`🚀 Application is running on: http://0.0.0.0:${port}`);
-  Logger.log(`📚 Swagger documentation available at: http://0.0.0.0:${port}/api/docs`);
+  Logger.log(
+    `📚 Swagger documentation available at: http://0.0.0.0:${port}/api/docs`,
+  );
 }
 bootstrap();

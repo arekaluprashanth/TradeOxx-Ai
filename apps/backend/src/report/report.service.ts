@@ -8,30 +8,35 @@ export class ReportService {
   async getReports(userId: string) {
     return this.prisma.report.findMany({
       where: { userId },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
   async getReport(userId: string, id: string) {
     const report = await this.prisma.report.findUnique({
-      where: { id, userId }
+      where: { id, userId },
     });
     if (!report) throw new NotFoundException('Report not found');
     return report;
   }
 
-  async createReport(userId: string, title: string, type: string, tags?: string) {
+  async createReport(
+    userId: string,
+    title: string,
+    type: string,
+    tags?: string,
+  ) {
     // Generate a mock report based on type for V1.0
     const content = this.generateMockReportContent(type);
-    
+
     return this.prisma.report.create({
       data: {
         userId,
         title,
         type,
         content,
-        tags
-      }
+        tags,
+      },
     });
   }
 

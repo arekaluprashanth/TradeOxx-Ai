@@ -21,7 +21,7 @@ export class PortfolioService {
         holdings: {
           include: {
             transactions: true,
-          }
+          },
         },
       },
     });
@@ -30,7 +30,11 @@ export class PortfolioService {
     return portfolio;
   }
 
-  async createPortfolio(userId: string, name: string, currency: string = 'USD') {
+  async createPortfolio(
+    userId: string,
+    name: string,
+    currency: string = 'USD',
+  ) {
     return this.prisma.portfolio.create({
       data: {
         userId,
@@ -43,15 +47,18 @@ export class PortfolioService {
   // Basic mock calculation helper for V1.0 to feed the frontend charts
   async getPortfolioSummary(userId: string, portfolioId: string) {
     const portfolio = await this.getPortfolioById(userId, portfolioId);
-    
+
     // In a real app, this would query current market prices.
     // For V1.0, we generate realistic mock data based on the holdings.
     let totalValue = 0;
     let totalCost = 0;
-    
-    const enhancedHoldings = portfolio.holdings.map(h => {
+
+    const enhancedHoldings = portfolio.holdings.map((h) => {
       // Mock current price (roughly around average cost + random walk)
-      const currentPrice = h.averageCost === 0 ? 100 : h.averageCost * (1 + (Math.random() * 0.4 - 0.1)); 
+      const currentPrice =
+        h.averageCost === 0
+          ? 100
+          : h.averageCost * (1 + (Math.random() * 0.4 - 0.1));
       const marketValue = h.quantity * currentPrice;
       const costBasis = h.quantity * h.averageCost;
       const gainLoss = marketValue - costBasis;
@@ -65,7 +72,7 @@ export class PortfolioService {
         currentPrice,
         marketValue,
         gainLoss,
-        gainLossPercent
+        gainLossPercent,
       };
     });
 
@@ -79,12 +86,13 @@ export class PortfolioService {
         todayChange,
         todayChangePercent: (todayChange / totalValue) * 100,
         totalUnrealizedGain,
-        totalReturnPercent: totalCost > 0 ? (totalUnrealizedGain / totalCost) * 100 : 0,
+        totalReturnPercent:
+          totalCost > 0 ? (totalUnrealizedGain / totalCost) * 100 : 0,
       },
-      holdings: enhancedHoldings.map(h => ({
+      holdings: enhancedHoldings.map((h) => ({
         ...h,
-        allocation: totalValue > 0 ? (h.marketValue / totalValue) * 100 : 0
-      }))
+        allocation: totalValue > 0 ? (h.marketValue / totalValue) * 100 : 0,
+      })),
     };
   }
 }

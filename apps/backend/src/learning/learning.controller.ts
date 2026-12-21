@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { LearningService } from './learning.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
@@ -21,7 +29,7 @@ export class LearningController {
   updateProgress(
     @Request() req: any,
     @Param('id') id: string,
-    @Body('status') status: string
+    @Body('status') status: string,
   ) {
     return this.learningService.markLessonProgress(req.user.userId, id, status);
   }

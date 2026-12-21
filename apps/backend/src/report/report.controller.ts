@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { ReportService } from './report.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
@@ -22,7 +30,7 @@ export class ReportController {
     @Request() req: any,
     @Body('title') title: string,
     @Body('type') type: string,
-    @Body('tags') tags?: string
+    @Body('tags') tags?: string,
   ) {
     return this.reportService.createReport(req.user.userId, title, type, tags);
   }

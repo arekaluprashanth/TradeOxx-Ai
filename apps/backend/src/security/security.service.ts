@@ -15,14 +15,14 @@ export class SecurityService {
           event: 'LOGIN',
           ipAddress: '192.168.1.1',
           device: 'Chrome on Windows',
-          location: 'San Francisco, CA'
-        }
+          location: 'San Francisco, CA',
+        },
       });
     }
 
     return this.prisma.securityLog.findMany({
       where: { userId },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 

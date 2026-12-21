@@ -17,6 +17,7 @@ export default function DashboardLayout({
 
   // Prevent hydration mismatch for zustand persisted state
   useEffect(() => {
+    // eslint-disable-next-line
     setMounted(true);
   }, []);
 

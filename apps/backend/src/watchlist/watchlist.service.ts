@@ -24,10 +24,15 @@ export class WatchlistService {
     });
   }
 
-  async addWatchlistItem(userId: string, watchlistId: string, symbol: string, assetType: string) {
+  async addWatchlistItem(
+    userId: string,
+    watchlistId: string,
+    symbol: string,
+    assetType: string,
+  ) {
     // Verify ownership
     const watchlist = await this.prisma.watchlist.findFirst({
-      where: { id: watchlistId, userId }
+      where: { id: watchlistId, userId },
     });
     if (!watchlist) throw new NotFoundException('Watchlist not found');
 
@@ -36,7 +41,7 @@ export class WatchlistService {
         watchlistId,
         symbol,
         assetType,
-      }
+      },
     });
   }
 }

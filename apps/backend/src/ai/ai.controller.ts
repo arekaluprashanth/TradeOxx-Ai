@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Body, Param, Query, UseGuards, Request, Sse, MessageEvent } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+  Sse,
+  MessageEvent,
+} from '@nestjs/common';
 import { AiService } from './ai.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Observable } from 'rxjs';
@@ -24,7 +35,11 @@ export class AiController {
     @Body('title') title: string,
     @Body('agentType') agentType: string,
   ) {
-    return this.aiService.createConversation(req.user.userId, title || 'New Conversation', agentType || 'GENERAL');
+    return this.aiService.createConversation(
+      req.user.userId,
+      title || 'New Conversation',
+      agentType || 'GENERAL',
+    );
   }
 
   @Post('conversations/:id/messages')
@@ -45,14 +60,17 @@ export class AiController {
     @Query('prompt') prompt: string,
     @Query('agentType') agentType: string,
   ): Observable<MessageEvent> {
-    // This expects a GET or POST depending on how the frontend handles SSE. 
-    // Usually SSE is strictly GET, but since we need to pass a prompt, 
+    // This expects a GET or POST depending on how the frontend handles SSE.
+    // Usually SSE is strictly GET, but since we need to pass a prompt,
     // we often pass it via query params or use a POST request with a custom reader.
-    // For simplicity in NestJS @Sse, we might extract from query if it's a GET, 
+    // For simplicity in NestJS @Sse, we might extract from query if it's a GET,
     // but let's assume we can pass the last message ID and it fetches it.
     // For V1 mock, we just generate based on agentType.
-    
+
     // NOTE: Standard EventSource only supports GET.
-    return this.aiService.streamMockAiResponse(prompt || 'Hello', agentType || 'GENERAL') as any;
+    return this.aiService.streamMockAiResponse(
+      prompt || 'Hello',
+      agentType || 'GENERAL',
+    );
   }
 }

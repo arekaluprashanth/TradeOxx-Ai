@@ -8,9 +8,9 @@ export class SettingsService {
   async getProfile(userId: string) {
     const profile = await this.prisma.profile.findUnique({
       where: { userId },
-      include: { user: { select: { email: true } } }
+      include: { user: { select: { email: true } } },
     });
-    
+
     if (!profile) throw new NotFoundException('Profile not found');
     return profile;
   }
@@ -18,7 +18,7 @@ export class SettingsService {
   async updateProfile(userId: string, data: any) {
     return this.prisma.profile.update({
       where: { userId },
-      data
+      data,
     });
   }
 }

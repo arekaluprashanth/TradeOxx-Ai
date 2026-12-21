@@ -16,8 +16,12 @@ export class MarketController {
   getHistory(
     @Param('symbol') symbol: string,
     @Query('timeframe') timeframe: string = '1D',
-    @Query('points') points: string = '100'
+    @Query('points') points: string = '100',
   ) {
-    return this.marketService.getHistoricalData(symbol, timeframe, parseInt(points, 10));
+    return this.marketService.getHistoricalData(
+      symbol,
+      timeframe,
+      parseInt(points, 10),
+    );
   }
 }

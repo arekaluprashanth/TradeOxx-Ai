@@ -17,8 +17,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     // This payload is the decoded JWT. We can fetch the latest user info from DB if needed
     const user = await this.usersService.findById(payload.sub);
     if (!user) return null;
-    
+
     // Passport will attach this to req.user
-    return { userId: payload.sub, email: payload.email, role: payload.role, profile: user.profile };
+    return {
+      userId: payload.sub,
+      email: payload.email,
+      role: payload.role,
+      profile: user.profile,
+    };
   }
 }

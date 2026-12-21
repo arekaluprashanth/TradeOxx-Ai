@@ -16,18 +16,26 @@ export class MailService implements OnModuleInit {
 
   async onModuleInit() {
     if (!process.env.RESEND_API_KEY) {
-      this.logger.warn('RESEND_API_KEY is missing. Skipping Resend connection verification.');
+      this.logger.warn(
+        'RESEND_API_KEY is missing. Skipping Resend connection verification.',
+      );
       return;
     }
     try {
-      this.logger.log('Resend email service initialized. Ready to send emails.');
+      this.logger.log(
+        'Resend email service initialized. Ready to send emails.',
+      );
     } catch (error) {
-      this.logger.error('Resend initialization failed. Check RESEND_API_KEY.', error);
+      this.logger.error(
+        'Resend initialization failed. Check RESEND_API_KEY.',
+        error,
+      );
     }
   }
 
   async sendVerificationEmail(to: string, token: string) {
-    const from = process.env.MAIL_FROM || '"TradeOxx AI" <onboarding@resend.dev>';
+    const from =
+      process.env.MAIL_FROM || '"TradeOxx AI" <onboarding@resend.dev>';
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
     this.logger.log(`Sending verification email to ${to}`);
@@ -95,16 +103,22 @@ export class MailService implements OnModuleInit {
         text,
       });
 
-      this.logger.log(`Verification email successfully sent to ${to} (Resend ID: ${response.data?.id})`);
+      this.logger.log(
+        `Verification email successfully sent to ${to} (Resend ID: ${response.data?.id})`,
+      );
       return response.data;
     } catch (error: any) {
-      this.logger.error(`Error sending verification email to ${to}:`, error?.message || error);
+      this.logger.error(
+        `Error sending verification email to ${to}:`,
+        error?.message || error,
+      );
       throw new Error(`Failed to send verification email to ${to}`);
     }
   }
 
   async sendPasswordResetEmail(to: string, token: string) {
-    const from = process.env.MAIL_FROM || '"TradeOxx AI" <onboarding@resend.dev>';
+    const from =
+      process.env.MAIL_FROM || '"TradeOxx AI" <onboarding@resend.dev>';
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
     this.logger.log(`Sending password reset email to ${to}`);
@@ -172,10 +186,15 @@ export class MailService implements OnModuleInit {
         text,
       });
 
-      this.logger.log(`Password reset email successfully sent to ${to} (Resend ID: ${response.data?.id})`);
+      this.logger.log(
+        `Password reset email successfully sent to ${to} (Resend ID: ${response.data?.id})`,
+      );
       return response.data;
     } catch (error: any) {
-      this.logger.error(`Error sending password reset email to ${to}:`, error?.message || error);
+      this.logger.error(
+        `Error sending password reset email to ${to}:`,
+        error?.message || error,
+      );
       throw new Error(`Failed to send password reset email to ${to}`);
     }
   }

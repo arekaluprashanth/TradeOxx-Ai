@@ -38,12 +38,14 @@ import { JobsModule } from './jobs/jobs.module';
       }),
       validationOptions: {
         abortEarly: false,
-      }
+      },
     }),
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 100, // 100 requests per minute
-    }]),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100, // 100 requests per minute
+      },
+    ]),
     ScheduleModule.forRoot(),
     DatabaseModule,
     UsersModule,
@@ -68,7 +70,7 @@ import { JobsModule } from './jobs/jobs.module';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
-    }
+    },
   ],
 })
 export class AppModule {}

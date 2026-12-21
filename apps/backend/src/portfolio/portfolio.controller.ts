@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { PortfolioService } from './portfolio.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
@@ -13,8 +21,15 @@ export class PortfolioController {
   }
 
   @Post()
-  async createPortfolio(@Request() req: any, @Body() body: { name: string, currency?: string }) {
-    return this.portfolioService.createPortfolio(req.user.userId, body.name, body.currency);
+  async createPortfolio(
+    @Request() req: any,
+    @Body() body: { name: string; currency?: string },
+  ) {
+    return this.portfolioService.createPortfolio(
+      req.user.userId,
+      body.name,
+      body.currency,
+    );
   }
 
   @Get(':id/summary')

@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { DatabaseService } from '../database/database.service';
@@ -15,11 +20,19 @@ export class AuthService {
     private mail: MailService,
   ) {}
 
-  async validateUser(email: string, pass: string, username?: string): Promise<any> {
+  async validateUser(
+    email: string,
+    pass: string,
+    username?: string,
+  ): Promise<any> {
     const user = await this.usersService.findByEmail(email);
     if (user && (await bcrypt.compare(pass, user.passwordHash))) {
       // If username provided and user already has a username, verify match
-      if (username && user.username && user.username.toLowerCase() !== username.toLowerCase()) {
+      if (
+        username &&
+        user.username &&
+        user.username.toLowerCase() !== username.toLowerCase()
+      ) {
         return null;
       }
       const { passwordHash, ...result } = user;
@@ -36,7 +49,7 @@ export class AuthService {
         id: user.id,
         email: user.email,
         profile: user.profile,
-      }
+      },
     };
   }
 
@@ -51,15 +64,25 @@ export class AuthService {
     const existingUser = await this.usersService.findByEmail(cleanEmail);
 
     if (!existingUser) {
-      throw new BadRequestException('Email is not registered. Please register first.');
+      throw new BadRequestException(
+        'Email is not registered. Please register first.',
+      );
     }
 
     if (existingUser.isVerified) {
-      throw new BadRequestException('Email is already verified. Please log in instead.');
+      throw new BadRequestException(
+        'Email is already verified. Please log in instead.',
+      );
     }
 
-    await this.generateAndSendVerificationToken(existingUser.id, existingUser.email);
-    return { sent: true, message: 'Verification code sent to your email address.' };
+    await this.generateAndSendVerificationToken(
+      existingUser.id,
+      existingUser.email,
+    );
+    return {
+      sent: true,
+      message: 'Verification code sent to your email address.',
+    };
   }
 
   async register(data: any) {
@@ -67,23 +90,34 @@ export class AuthService {
     const existingUser = await this.usersService.findByEmail(cleanEmail);
 
     if (existingUser) {
-      throw new ConflictException('Email is already registered. Please use a different email or log in.');
+      throw new ConflictException(
+        'Email is already registered. Please use a different email or log in.',
+      );
     }
 
     // Create user unverified — email verification required before login
-    const user = await this.usersService.create({ ...data, email: cleanEmail, isVerified: false });
+    const user = await this.usersService.create({
+      ...data,
+      email: cleanEmail,
+      isVerified: false,
+    });
 
     // Generate and send verification OTP
     await this.generateAndSendVerificationToken(user.id, user.email);
 
     return {
       registered: true,
-      message: 'Account created successfully. Please check your email to verify your account.',
+      message:
+        'Account created successfully. Please check your email to verify your account.',
       requiresVerification: true,
     };
   }
 
-  private async generateAndSendVerificationToken(userId: string, email: string, type: string = 'VERIFY_EMAIL') {
+  private async generateAndSendVerificationToken(
+    userId: string,
+    email: string,
+    type: string = 'VERIFY_EMAIL',
+  ) {
     // Rate limit check
     const recentToken = await this.db.token.findFirst({
       where: { userId, type },
@@ -92,8 +126,11 @@ export class AuthService {
 
     if (recentToken) {
       const diffMs = new Date().getTime() - recentToken.createdAt.getTime();
-      if (diffMs < 60000) { // 60 seconds
-        throw new BadRequestException('Please wait 60 seconds before requesting a new code.');
+      if (diffMs < 60000) {
+        // 60 seconds
+        throw new BadRequestException(
+          'Please wait 60 seconds before requesting a new code.',
+        );
       }
     }
 
@@ -173,7 +210,7 @@ export class AuthService {
       // Don't throw error to prevent email enumeration, just return silently
       return { success: true };
     }
-    
+
     if (user.isVerified) {
       throw new BadRequestException('User is already verified');
     }
@@ -188,11 +225,21 @@ export class AuthService {
 
     if (!user) {
       // Don't throw to prevent email enumeration
-      return { userRegistered: false, message: 'If this email is registered, a reset code has been sent.' };
+      return {
+        userRegistered: false,
+        message: 'If this email is registered, a reset code has been sent.',
+      };
     }
 
-    await this.generateAndSendVerificationToken(user.id, user.email, 'RESET_PASSWORD');
-    return { userRegistered: true, message: 'Password reset code sent to your email address.' };
+    await this.generateAndSendVerificationToken(
+      user.id,
+      user.email,
+      'RESET_PASSWORD',
+    );
+    return {
+      userRegistered: true,
+      message: 'Password reset code sent to your email address.',
+    };
   }
 
   async verifyResetCode(email: string, code: string) {
@@ -246,4 +293,3 @@ export class AuthService {
     return { success: true, message: 'Password reset successfully.' };
   }
 }
-

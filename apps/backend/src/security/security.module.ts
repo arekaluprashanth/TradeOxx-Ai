@@ -4,6 +4,6 @@ import { SecurityService } from './security.service';
 
 @Module({
   controllers: [SecurityController],
-  providers: [SecurityService]
+  providers: [SecurityService],
 })
 export class SecurityModule {}

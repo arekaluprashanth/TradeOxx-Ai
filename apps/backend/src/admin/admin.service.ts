@@ -13,14 +13,14 @@ export class AdminService {
         role: true,
         createdAt: true,
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
   async getAuditLogs() {
     return this.prisma.auditLog.findMany({
       take: 100,
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 }

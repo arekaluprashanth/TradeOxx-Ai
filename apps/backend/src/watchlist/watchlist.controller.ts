@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { WatchlistService } from './watchlist.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
@@ -19,10 +27,15 @@ export class WatchlistController {
 
   @Post(':id/items')
   async addWatchlistItem(
-    @Request() req: any, 
-    @Param('id') id: string, 
-    @Body() body: { symbol: string, assetType: string }
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body() body: { symbol: string; assetType: string },
   ) {
-    return this.watchlistService.addWatchlistItem(req.user.userId, id, body.symbol, body.assetType);
+    return this.watchlistService.addWatchlistItem(
+      req.user.userId,
+      id,
+      body.symbol,
+      body.assetType,
+    );
   }
 }

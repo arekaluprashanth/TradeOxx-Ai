@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthLayout } from "@/components/layout/AuthLayout";
-import { Lock, AlertCircle, CheckCircle2, Loader2, ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { Lock, AlertCircle, CheckCircle2, Loader2, ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import api from "@/lib/api";
 
 export default function ResetPasswordPage() {
@@ -111,7 +111,7 @@ export default function ResetPasswordPage() {
               onClick={() => setShowPassword(!showPassword)}
               className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-brand-textMuted hover:text-white transition-colors"
             >
-              {showPassword ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>
@@ -139,7 +139,7 @@ export default function ResetPasswordPage() {
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-brand-textMuted hover:text-white transition-colors"
             >
-              {showConfirmPassword ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>

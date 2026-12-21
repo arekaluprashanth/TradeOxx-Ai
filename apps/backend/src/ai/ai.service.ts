@@ -59,7 +59,10 @@ export class AiService {
   }
 
   // A mock generator for Server-Sent Events (SSE) that simulates an LLM streaming response
-  streamMockAiResponse(prompt: string, agentType: string): Observable<{ data: { chunk: string; isDone: boolean } }> {
+  streamMockAiResponse(
+    prompt: string,
+    agentType: string,
+  ): Observable<{ data: { chunk: string; isDone: boolean } }> {
     return new Observable((subscriber) => {
       let isCancelled = false;
 
@@ -71,19 +74,24 @@ export class AiService {
 
         // Simulated network delay
         await new Promise((resolve) => setTimeout(resolve, 600));
-        
+
         const responseText = this.generateMockResponseText(prompt, agentType);
         const chunks = responseText.split(' ');
 
         for (let i = 0; i < chunks.length; i++) {
           if (isCancelled) break;
-          
+
           subscriber.next({
-            data: { chunk: chunks[i] + (i === chunks.length - 1 ? '' : ' '), isDone: false },
+            data: {
+              chunk: chunks[i] + (i === chunks.length - 1 ? '' : ' '),
+              isDone: false,
+            },
           });
 
           // Simulate variable streaming speed (20ms to 80ms per word)
-          await new Promise((resolve) => setTimeout(resolve, Math.random() * 60 + 20));
+          await new Promise((resolve) =>
+            setTimeout(resolve, Math.random() * 60 + 20),
+          );
         }
 
         if (!isCancelled) {
@@ -114,12 +122,15 @@ export class AiService {
 
   private generateMockResponseText(prompt: string, agentType: string): string {
     const lowercasePrompt = prompt.toLowerCase();
-    
+
     if (lowercasePrompt.includes('rsi') || lowercasePrompt.includes('macd')) {
       return `### Technical Indicator Explanation\n\nSure, I can explain that.\n\n**RSI (Relative Strength Index)** is a momentum oscillator that measures the speed and change of price movements. It oscillates between zero and 100.\n\n*   **Overbought:** Typically considered above 70.\n*   **Oversold:** Typically considered below 30.\n\nHere is a simple python snippet to calculate it:\n\n\`\`\`python\ndef calculate_rsi(prices, period=14):\n    # Calculation logic here\n    pass\n\`\`\`\n\n> **Note:** Always use RSI in conjunction with other indicators like MACD or Volume for confirmation.`;
     }
 
-    if (lowercasePrompt.includes('portfolio') || lowercasePrompt.includes('allocation')) {
+    if (
+      lowercasePrompt.includes('portfolio') ||
+      lowercasePrompt.includes('allocation')
+    ) {
       return `Based on standard modern portfolio theory, a typical balanced allocation might look like this:\n\n| Asset Class | Target Allocation | Risk Level |\n| :--- | :--- | :--- |\n| Large Cap Equities | 40% | Moderate |\n| Bonds/Fixed Income | 30% | Low |\n| Tech / Growth | 20% | High |\n| Cash/Equivalents | 10% | Lowest |\n\n*Disclaimer: This is educational and not financial advice.*`;
     }
 
