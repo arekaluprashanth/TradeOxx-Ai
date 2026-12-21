@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: tradeoxx-backend
+    env: node
+    region: ohio
+    plan: free
+    buildCommand: npm install && cd packages/database && npx prisma generate && cd ../../apps/backend && npm run build
+    startCommand: node apps/backend/dist/main
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: onboarding@resend.dev
+      - key: FRONTEND_URL
+        value: https://tradeoxx-ai.vercel.app
