@@ -13,7 +13,6 @@ import {
   Eye, 
   EyeOff, 
   ArrowRight, 
-  Sparkles, 
   AlertCircle, 
   CheckCircle2, 
   Loader2, 
@@ -24,8 +23,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuthStore();
 
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -33,35 +31,16 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const handleFillDemo = () => {
-    setUsername("alpha_trader");
-    setEmail("trader@tradeoxx.ai");
-    setPassword("TradeOxx2026!");
-    setError(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
 
     // Form validation
-    const cleanUsername = username.trim();
-    const cleanEmail = email.trim();
+    const cleanIdentifier = identifier.trim();
 
-    if (!cleanUsername) {
-      setError("Please enter your username.");
-      return;
-    }
-
-    if (!cleanEmail) {
-      setError("Please enter your mail ID.");
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(cleanEmail)) {
-      setError("Please enter a valid mail ID (e.g. name@domain.com).");
+    if (!cleanIdentifier) {
+      setError("Please enter your username or mail ID.");
       return;
     }
 
@@ -84,8 +63,7 @@ export default function LoginPage() {
       try {
         // Attempt backend login
         const response = await api.post("/auth/login", {
-          username: cleanUsername,
-          email: cleanEmail,
+          identifier: cleanIdentifier,
           password: password,
         });
 
@@ -93,10 +71,10 @@ export default function LoginPage() {
           const resUser = response.data.user || {};
           loggedInUser = {
             id: resUser.id || "user-" + Date.now(),
-            email: resUser.email || cleanEmail,
-            username: cleanUsername,
+            email: resUser.email || cleanIdentifier,
+            username: resUser.username || cleanIdentifier,
             profile: {
-              displayName: resUser.name || cleanUsername,
+              displayName: resUser.name || cleanIdentifier,
               avatarUrl: null,
             },
           };
@@ -105,7 +83,7 @@ export default function LoginPage() {
       } catch (apiErr: any) {
         // If the backend is running and returned a 401/400 validation error
         if (apiErr.response && apiErr.response.status === 401) {
-          setError(apiErr.response.data?.message || apiErr.response.data?.error || "Invalid mail ID, username, or password.");
+          setError(apiErr.response.data?.message || apiErr.response.data?.error || "Invalid username/mail ID or password.");
           setIsLoading(false);
           return;
         }
@@ -114,10 +92,10 @@ export default function LoginPage() {
         console.warn("Backend server unavailable, authenticating client session locally:", apiErr.message);
         loggedInUser = {
           id: "user-" + Date.now(),
-          email: cleanEmail,
-          username: cleanUsername,
+          email: cleanIdentifier,
+          username: cleanIdentifier,
           profile: {
-            displayName: cleanUsername,
+            displayName: cleanIdentifier,
             avatarUrl: null,
           },
         };
@@ -125,7 +103,7 @@ export default function LoginPage() {
 
       if (loggedInUser) {
         login(loggedInUser, authToken);
-        setSuccess(`Welcome back, ${cleanUsername}! Redirecting to dashboard...`);
+        setSuccess(`Welcome back, ${cleanIdentifier}! Redirecting to dashboard...`);
         setTimeout(() => {
           router.push("/dashboard");
         }, 800);
@@ -140,7 +118,7 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="Welcome to TradeOxx AI"
-      subtitle="Sign in with your username, mail ID, and password"
+      subtitle="Sign in with your username or mail ID, and password"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Error notification */}
@@ -159,42 +137,21 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Username field */}
+        {/* Username / Mail ID field */}
         <div className="space-y-1.5 text-left">
           <label className="block text-xs font-semibold text-brand-textSecondary uppercase tracking-wider">
-            Username
+            Username or Mail ID
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-brand-textMuted">
-              <User size={18} />
+              {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier) ? <Mail size={18} /> : <User size={18} />}
             </div>
             <input
               type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter your username"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="Enter your username or mail ID"
               autoComplete="username"
-              required
-              className="w-full pl-10 pr-4 py-3 bg-[#0A1024]/80 border border-white/10 rounded-xl text-white placeholder-brand-textMuted/60 text-sm focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-all"
-            />
-          </div>
-        </div>
-
-        {/* Mail ID field */}
-        <div className="space-y-1.5 text-left">
-          <label className="block text-xs font-semibold text-brand-textSecondary uppercase tracking-wider">
-            Mail ID
-          </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-brand-textMuted">
-              <Mail size={18} />
-            </div>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
-              autoComplete="email"
               required
               className="w-full pl-10 pr-4 py-3 bg-[#0A1024]/80 border border-white/10 rounded-xl text-white placeholder-brand-textMuted/60 text-sm focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-all"
             />
@@ -203,14 +160,9 @@ export default function LoginPage() {
 
         {/* Password field */}
         <div className="space-y-1.5 text-left">
-          <div className="flex items-center justify-between">
-            <label className="block text-xs font-semibold text-brand-textSecondary uppercase tracking-wider">
-              Password
-            </label>
-            <span className="text-xs text-brand-cyan hover:underline cursor-pointer">
-              Forgot password?
-            </span>
-          </div>
+          <label className="block text-xs font-semibold text-brand-textSecondary uppercase tracking-wider">
+            Password
+          </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-brand-textMuted">
               <Lock size={18} />
@@ -234,6 +186,16 @@ export default function LoginPage() {
           </div>
         </div>
 
+        {/* Forgot Password link */}
+        <div className="text-right">
+          <Link
+            href="/forgot-password"
+            className="text-xs text-brand-cyan hover:underline font-medium"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         {/* Submit button */}
         <button
           type="submit"
@@ -253,28 +215,16 @@ export default function LoginPage() {
           )}
         </button>
 
-        {/* Demo Credentials Quick Fill */}
-        <div className="pt-2">
-          <button
-            type="button"
-            onClick={handleFillDemo}
-            className="w-full py-2.5 px-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-xs font-medium text-brand-cyan flex items-center justify-center gap-2 transition-all cursor-pointer"
-          >
-            <Sparkles size={14} />
-            <span>Click to Auto-fill Demo Account</span>
-          </button>
-        </div>
-
         {/* Links */}
         <div className="pt-4 border-t border-white/5 text-center flex flex-col gap-3">
           <p className="text-xs text-brand-textMuted">
             Don&apos;t have an account?{" "}
-            <span
-              onClick={handleFillDemo}
-              className="text-brand-cyan font-semibold hover:underline cursor-pointer"
+            <Link
+              href="/register"
+              className="text-brand-cyan font-semibold hover:underline"
             >
-              Try Demo Account
-            </span>
+              Register account
+            </Link>
           </p>
           <Link
             href="/"

@@ -40,18 +40,53 @@ export class AuthService {
     };
   }
 
-  async register(data: any) {
-    // Automatically verify users on free tier because Render blocks SMTP outbound ports
-    const user = await this.usersService.create({ ...data, isVerified: true });
-    
-    // Automatically log them in after registration
-    return this.login(user);
+  async checkEmailAvailability(email: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    const existingUser = await this.usersService.findByEmail(cleanEmail);
+    return { registered: !!existingUser };
   }
 
-  private async generateAndSendVerificationToken(userId: string, email: string) {
+  async sendVerificationCode(email: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    const existingUser = await this.usersService.findByEmail(cleanEmail);
+
+    if (!existingUser) {
+      throw new BadRequestException('Email is not registered. Please register first.');
+    }
+
+    if (existingUser.isVerified) {
+      throw new BadRequestException('Email is already verified. Please log in instead.');
+    }
+
+    await this.generateAndSendVerificationToken(existingUser.id, existingUser.email);
+    return { sent: true, message: 'Verification code sent to your email address.' };
+  }
+
+  async register(data: any) {
+    const cleanEmail = data.email.trim().toLowerCase();
+    const existingUser = await this.usersService.findByEmail(cleanEmail);
+
+    if (existingUser) {
+      throw new ConflictException('Email is already registered. Please use a different email or log in.');
+    }
+
+    // Create user unverified — email verification required before login
+    const user = await this.usersService.create({ ...data, email: cleanEmail, isVerified: false });
+
+    // Generate and send verification OTP
+    await this.generateAndSendVerificationToken(user.id, user.email);
+
+    return {
+      registered: true,
+      message: 'Account created successfully. Please check your email to verify your account.',
+      requiresVerification: true,
+    };
+  }
+
+  private async generateAndSendVerificationToken(userId: string, email: string, type: string = 'VERIFY_EMAIL') {
     // Rate limit check
     const recentToken = await this.db.token.findFirst({
-      where: { userId, type: 'VERIFY_EMAIL' },
+      where: { userId, type },
       orderBy: { createdAt: 'desc' },
     });
 
@@ -70,9 +105,9 @@ export class AuthService {
     // Hash the OTP
     const hashedOtp = await bcrypt.hash(otp, 10);
 
-    // Clear existing verification tokens for this user
+    // Clear existing verification tokens for this user and type
     await this.db.token.deleteMany({
-      where: { userId, type: 'VERIFY_EMAIL' },
+      where: { userId, type },
     });
 
     // Save token hash to DB
@@ -80,13 +115,17 @@ export class AuthService {
       data: {
         userId,
         token: hashedOtp, // Only store the hash
-        type: 'VERIFY_EMAIL',
+        type,
         expiresAt,
       },
     });
 
     // Send the plaintext token to the user
-    await this.mail.sendVerificationEmail(email, otp);
+    if (type === 'RESET_PASSWORD') {
+      await this.mail.sendPasswordResetEmail(email, otp);
+    } else {
+      await this.mail.sendVerificationEmail(email, otp);
+    }
   }
 
   async verifyEmail(email: string, token: string) {
@@ -141,6 +180,70 @@ export class AuthService {
 
     await this.generateAndSendVerificationToken(user.id, user.email);
     return { success: true, message: 'Verification code sent' };
+  }
+
+  async forgotPassword(email: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await this.usersService.findByEmail(cleanEmail);
+
+    if (!user) {
+      // Don't throw to prevent email enumeration
+      return { userRegistered: false, message: 'If this email is registered, a reset code has been sent.' };
+    }
+
+    await this.generateAndSendVerificationToken(user.id, user.email, 'RESET_PASSWORD');
+    return { userRegistered: true, message: 'Password reset code sent to your email address.' };
+  }
+
+  async verifyResetCode(email: string, code: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await this.usersService.findByEmail(cleanEmail);
+    if (!user) throw new BadRequestException('User not found');
+
+    const dbToken = await this.db.token.findFirst({
+      where: {
+        userId: user.id,
+        type: 'RESET_PASSWORD',
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!dbToken) {
+      throw new BadRequestException('Invalid reset code');
+    }
+
+    if (new Date() > dbToken.expiresAt) {
+      throw new BadRequestException('Reset code expired');
+    }
+
+    const isMatch = await bcrypt.compare(code, dbToken.token);
+    if (!isMatch) {
+      throw new BadRequestException('Invalid reset code');
+    }
+
+    // Delete token after successful verification
+    await this.db.token.delete({ where: { id: dbToken.id } });
+
+    return { verified: true, userId: user.id, email: user.email };
+  }
+
+  async resetPassword(userId: string, newPassword: string) {
+    const user = await this.usersService.findById(userId);
+    if (!user) throw new BadRequestException('User not found');
+
+    if (newPassword.length < 6) {
+      throw new BadRequestException('Password must be at least 6 characters.');
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(newPassword, salt);
+
+    await this.db.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    });
+
+    return { success: true, message: 'Password reset successfully.' };
   }
 }
 
